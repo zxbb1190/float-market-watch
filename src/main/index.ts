@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, shell, screen } from 'electron'
+import { app, BrowserWindow, Menu, Notification, Tray, ipcMain, shell, screen } from 'electron'
 import { join } from 'node:path'
 import { is } from '@electron-toolkit/utils'
 import { fetchGoldQuotes } from './gold'
@@ -140,8 +140,7 @@ function openContextMenu(): void {
 function createTray(): void {
   if (tray) return
 
-  const icon = createTrayIcon()
-  tray = new Tray(icon)
+  tray = new Tray(join(app.getAppPath(), 'resources/tray-icon.png'))
   tray.setToolTip('悬浮盯盘')
   tray.setContextMenu(buildTrayMenu())
   tray.on('click', () => {
@@ -152,20 +151,6 @@ function createTray(): void {
 
     floatWindow.hide()
   })
-}
-
-function createTrayIcon(): Electron.NativeImage {
-  const image = nativeImage.createFromPath(join(app.getAppPath(), 'resources/tray-icon.svg'))
-  if (!image.isEmpty()) return image
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-    <rect x="3" y="4" width="26" height="24" rx="6" fill="#0b1115"/>
-    <path d="M8 22h16" stroke="#65d7c2" stroke-width="2" stroke-linecap="round"/>
-    <path d="M8 18l5-6 4 4 7-8" fill="none" stroke="#ff5b6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="24" cy="8" r="2.4" fill="#65d7c2"/>
-  </svg>`
-
-  return nativeImage.createFromDataURL(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)
 }
 
 function buildTrayMenu(): Menu {
